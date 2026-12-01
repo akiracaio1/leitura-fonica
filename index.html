@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffdf7">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leitura">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Leitura do Yuri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: uma tela por vez, palavra no centro, dois botoes grandes embaixo (so a mae usa). Visual unico, claro e suave. */
+:root {
+  --bg: #fffdf7;
+  --ink: #26334d;
+  --muted: #7b879b;
+  --line: #ece7d8;
+  --blue: #9cc9f5;
+  --blue-soft: #e4f1fd;
+  --yellow: #f6cf5a;
+  --yellow-soft: #fff1c4;
+  --green: #2f9b66;
+  --green-soft: #def4e7;
+  --red: #d9524f;
+  --red-soft: #fde4e2;
+  --font: "Fredoka", ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  overflow-x: hidden;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+button { font-family: inherit; cursor: pointer; border: 0; color: inherit; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.screen { height: 100%; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+
+/* ---------- Inicio ---------- */
+.start { align-items: center; justify-content: flex-start; text-align: center; gap: 18px; overflow-y: auto; padding-block: calc(env(safe-area-inset-top, 0px) + 20px) 20px; }
+.start > :first-child { margin-top: auto; }
+.start > :last-child { margin-bottom: auto; }
+.start h1 { font-size: clamp(2.4rem, 11vw, 3.6rem); font-weight: 700; margin: 0; letter-spacing: .02em; }
+.start h1 span { color: var(--blue); }
+.start p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+.seg { display: inline-flex; background: var(--blue-soft); border-radius: 999px; padding: 4px; gap: 4px; }
+.seg button { background: transparent; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 1rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(38,51,77,.15); }
+.levels { display: flex; flex-direction: column; gap: 8px; width: min(100%, 320px); }
+.levels button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 1rem; color: var(--ink); }
+.levels button b { width: 30px; height: 30px; border-radius: 50%; background: var(--blue-soft); display: grid; place-items: center; font-size: 1rem; }
+.levels button small { font-weight: 500; font-size: .75rem; color: var(--muted); letter-spacing: .04em; }
+.levels button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+.levels button[aria-pressed="true"] b { background: var(--yellow); }
+.opt-label { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.stack { display: flex; flex-direction: column; gap: 12px; width: min(100%, 320px); }
+.big { background: var(--yellow); color: var(--ink); font-weight: 700; font-size: 1.5rem; letter-spacing: .06em; padding: 18px 24px; border-radius: 22px; box-shadow: 0 5px 0 #d6aa2e; }
+.big:active { transform: translateY(3px); box-shadow: 0 2px 0 #d6aa2e; }
+.big.ghost { background: #fff; box-shadow: 0 5px 0 var(--line); border: 2px solid var(--line); font-size: 1.15rem; }
+.big.ghost:active { box-shadow: 0 2px 0 var(--line); }
+
+/* ---------- Leitura ---------- */
+.top { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); display: flex; flex-direction: column; gap: 10px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.count { font-size: .95rem; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 99px; background: var(--blue-soft); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 99px; transition: width .35s ease; }
+.menu { display: inline-flex; align-items: center; gap: 4px; background: var(--blue-soft); color: var(--ink); font-weight: 600; font-size: .9rem; padding: 8px 14px 8px 8px; border-radius: 99px; }
+.menu svg { width: 18px; height: 18px; }
+.tog { display: inline-flex; align-items: center; gap: 8px; background: transparent; font-size: .9rem; color: var(--muted); font-weight: 500; padding: 6px 4px; }
+.tog .sw { width: 38px; height: 22px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
+.tog .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.tog[aria-pressed="true"] .sw { background: var(--blue); }
+.tog[aria-pressed="true"] .sw::after { transform: translateX(16px); }
+
+.stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.pw { display: inline-flex; align-items: flex-end; gap: .14em; }
+.word { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; column-gap: .5em; row-gap: .3em; max-width: 100%; text-align: center; font-size: clamp(72px, 25vw, 150px); font-weight: 600; line-height: 1; color: var(--ink); }
+.syl { position: relative; display: inline-flex; padding: .2em .05em 0; border-top: .06em solid var(--blue); border-radius: .08em; transition: border-color .2s; }
+.syl:nth-child(even) { border-top-color: var(--yellow); }
+.syl::before, .syl::after { content: ""; position: absolute; top: 0; width: .06em; height: .09em; background: inherit; }
+.syl::before { left: 0; background: var(--blue); }
+.syl::after { right: 0; background: var(--blue); }
+.syl:nth-child(even)::before, .syl:nth-child(even)::after { background: var(--yellow); }
+.word.off .syl, .word.off .syl::before, .word.off .syl::after { border-top-color: transparent; background: transparent; }
+.word.off .syl::before, .word.off .syl::after { background: transparent; }
+.ltr { display: inline-block; padding: 0 .045em; }
+.word.pop { animation: pop .35s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 10px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+.act { padding: 22px 8px; border-radius: 24px; color: #fff; font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 1.7rem); letter-spacing: .05em; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.act svg { width: 30px; height: 30px; }
+.act.ok { background: var(--green); box-shadow: 0 6px 0 #1f7a4d; }
+.act.no { background: var(--red); box-shadow: 0 6px 0 #a93a38; }
+.act:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.act:disabled { opacity: .6; }
+
+/* ---------- Retorno ---------- */
+.fb { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(20px, env(safe-area-inset-left, 0px)); animation: fade .2s ease; }
+.fb.ok { background: var(--green-soft); }
+.fb.no { background: var(--blue-soft); }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fb .pic { font-size: clamp(90px, 30vw, 150px); line-height: 1; animation: bounce .6s ease; }
+.fb .pic:empty { display: none; }
+.fb .wd { font-size: 1.6rem; font-weight: 600; letter-spacing: .25em; color: var(--ink); margin-right: -.25em; }
+.fb .msg { font-size: clamp(1.7rem, 8vw, 2.4rem); font-weight: 700; max-width: 12em; line-height: 1.15; }
+.fb.ok .msg { color: #1f7a4d; }
+.fb.no .msg { color: #3f6ea6; }
+.fb .undo { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); background: transparent; color: var(--muted); font-size: .95rem; text-decoration: underline; padding: 10px 14px; }
+.sad { width: 110px; height: 110px; }
+.sad .tear { animation: tear 1.4s ease-in infinite; transform-origin: center; }
+@keyframes tear { 0% { transform: translateY(-4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+@keyframes bounce { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+/* ---------- Relatorio ---------- */
+.report { overflow-y: auto; padding-top: calc(env(safe-area-inset-top, 0px) + 22px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); gap: 18px; }
+.report h2 { margin: 0; font-size: 1.9rem; font-weight: 700; text-align: center; }
+.report .sub { margin: -10px 0 0; text-align: center; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 12px 4px; text-align: center; min-width: 0; }
+.stat b { display: block; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .72rem; color: var(--muted); letter-spacing: .04em; }
+.stat.pct { background: var(--yellow-soft); border-color: var(--yellow-soft); }
+.list { border-radius: 22px; padding: 16px; }
+.list.good { background: var(--green-soft); }
+.list.bad { background: var(--red-soft); }
+.list h3 { margin: 0 0 12px; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.list.good h3 { color: #1f7a4d; }
+.list.bad h3 { color: #a93a38; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 99px; padding: 8px 14px 8px 10px; font-weight: 600; letter-spacing: .12em; font-size: 1.05rem; }
+.chip svg { width: 20px; height: 20px; flex: none; }
+.empty { color: var(--muted); font-size: .95rem; margin: 0; }
+.report .stack { margin: 6px auto 0; }
+
+@media (max-height: 560px) { .act { padding: 12px 8px; } .act svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+</head>
+<body>
+<main class="screen start" id="s-start">
+  <div>
+    <h1>Leitura do <span>Yuri</span></h1>
+  </div>
+  <p>30 palavras, uma de cada vez.</p>
+  <div>
+    <div class="opt-label">Nível</div>
+    <div class="levels" id="levels" role="group" aria-label="Nível">
+      <button data-l="0" aria-pressed="true"><b>1</b>Duas sílabas<small>BOLA, GATO</small></button>
+      <button data-l="1" aria-pressed="false"><b>2</b>Três sílabas<small>BANANA, SAPATO</small></button>
+      <button data-l="2" aria-pressed="false"><b>3</b>Frases simples<small>O GATO TEM A BOLA</small></button>
+      <button data-l="3" aria-pressed="false"><b>4</b>Palavras complexas<small>CARRO, PRATO</small></button>
+    </div>
+  </div>
+  <div>
+    <div class="opt-label">Ordem</div>
+    <div class="seg" role="group" aria-label="Ordem das palavras">
+      <button id="o-rand" aria-pressed="true">Aleatória</button>
+      <button id="o-abc" aria-pressed="false">A a Z</button>
+    </div>
+  </div>
+  <div class="stack">
+    <button class="big" id="b-start">COMEÇAR</button>
+    <button class="big ghost" id="b-resume" hidden>CONTINUAR</button>
+  </div>
+</main>
+
+<main class="screen" id="s-play" hidden>
+  <div class="top">
+    <div class="top-row">
+      <button class="menu" id="b-menu" aria-label="Voltar ao menu principal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg>Menu</button>
+      <span class="count" id="count">Palavra 1 de 30</span>
+      <button class="tog" id="t-marks" aria-pressed="true"><span>Sílabas</span><span class="sw"></span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+  <div class="stage"><div class="word" id="word" aria-live="polite"></div></div>
+  <div class="actions">
+    <button class="act ok" id="b-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>ACERTOU</button>
+    <button class="act no" id="b-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>ERROU</button>
+  </div>
+</main>
+
+<main class="screen report" id="s-report" hidden>
+  <h2 id="r-title">Resultado</h2>
+  <p class="sub" id="r-sub"></p>
+  <div class="stats">
+    <div class="stat"><b id="r-total">0</b><span id="r-unit">palavras</span></div>
+    <div class="stat"><b id="r-ok">0</b><span>acertos</span></div>
+    <div class="stat"><b id="r-no">0</b><span>erros</span></div>
+    <div class="stat pct"><b id="r-pct">0%</b><span>de acerto</span></div>
+  </div>
+  <section class="list good"><h3 id="r-lg">Palavras que acertou</h3><div class="chips" id="r-good"></div></section>
+  <section class="list bad"><h3 id="r-lb">Palavras que errou</h3><div class="chips" id="r-bad"></div></section>
+  <div class="stack">
+    <button class="big" id="b-review">REVISAR PALAVRAS QUE ERREI</button>
+    <button class="big ghost" id="b-again">RECOMEÇAR</button>
+  </div>
+</main>
+
+<div class="fb" id="fb" hidden>
+  <div class="pic" id="fb-pic"></div>
+  <div class="wd" id="fb-wd"></div>
+  <div class="msg" id="fb-msg"></div>
+  <button class="undo" id="b-undo">Marquei errado, desfazer</button>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function () {
+  // Cada palavra vem separada em sílabas; a marca visual segue essa divisão.
+  var LEVELS = [
+    "BO-LA BO-CA BO-TA BA-LA BO-DE CA-MA CA-NA CA-SA CA-VO DA-DO DE-DO FA-DA FA-LA FA-MA GA-TO GA-LO LA-MA LA-TA LA-VA MA-LA MA-MA MA-PA MA-TO MO-TO PA-TO PA-PA PI-PA SA-PO SA-CA VA-CA",
+    "BA-NA-NA BO-NE-CA CA-MI-SA CA-VA-LO JA-NE-LA SA-PA-TO TO-MA-TE PA-NE-LA MA-CA-CO SA-LA-DA CA-BE-LO CA-NE-TA PI-PO-CA FI-VE-LA TI-JO-LO CA-ME-LO BO-TI-NA MA-LU-CO BE-BI-DA BA-TA-TA CO-MI-DA TA-PE-TE PA-LI-TO SA-LA-ME GA-RO-TO CA-SA-CO ME-DI-DA NO-VE-LA VE-LU-DO BO-NI-TO",
+    "A BO-LA É DO PA-TO|O GA-TO TEM A BO-LA|A VA-CA É DA FA-DA|O PA-TO TEM U-MA CA-SA|A MA-LA É DO PA-PA|O SA-PO TEM U-MA MO-TO|A FA-DA TEM U-MA PI-PA|O GA-LO TEM U-MA BO-TA|O DE-DO É DO BO-DE|A MA-MA TEM U-MA CA-MA|O PA-PA TEM U-MA MA-LA|O DA-DO É DA FA-DA|A LA-TA TEM BA-LA|O BO-DE TEM U-MA BO-CA|A CA-SA É DO SA-PO|O GA-TO TEM U-MA CA-MA|A BA-NA-NA É DO MA-CA-CO|O MA-CA-CO TEM BA-NA-NA|A BO-NE-CA TEM U-MA CA-MI-SA|O CA-VA-LO CO-ME BA-NA-NA|O MA-CA-CO CO-ME TO-MA-TE|O PA-TO CO-ME PI-PO-CA|A MA-MA CO-ME SA-LA-DA|O GA-TO CO-ME BA-TA-TA|O PA-PA TEM U-MA CA-NE-TA|A FA-DA TEM U-MA JA-NE-LA|O SA-PO TEM U-MA BA-TA-TA|A BO-NE-CA É DA FA-DA|O YU-RI TEM U-MA BO-LA|O YU-RI CO-ME BA-NA-NA",
+    "CAR-RO TER-RA GA-LI-NHA FO-LHA BO-LHA QUEI-JO BRA-ÇO LI-MÃO MA-ÇÃ COE-LHO TI-GRE PRA-TO LI-VRO BRA-VO FLO-CO PLA-NO GRI-LO TRI-GO DEN-TE PON-TE CAR-TA POR-TA FES-TA BOL-SA MUN-DO CHA-VE CHU-VA FRU-TA BLU-SA TRA-PO"
+  ].map(function (s) { return s.split(s.indexOf("|") > -1 ? "|" : " "); });
+  var SYL = {};
+  LEVELS.forEach(function (l) { l.forEach(function (h) { SYL[h.replace(/-/g, "")] = h; }); });
+  var WORDS = Object.keys(SYL);
+  // Ilustracao opcional, mostrada só depois que a mae avalia. Palavras abstratas ficam sem figura.
+  var PIC = {BOLA:"⚽",BOCA:"👄",BOTA:"🥾",BALA:"🍬",BODE:"🐐",CAMA:"🛏️",CANA:"🎋",CASA:"🏠",DADO:"🎲",DEDO:"☝️",FADA:"🧚",GATO:"🐱",GALO:"🐓",LATA:"🥫",MALA:"🧳",MAMA:"🤱",MAPA:"🗺️",MOTO:"🏍️",PATO:"🦆",PAPA:"🥣",PIPA:"🪁",SAPO:"🐸",VACA:"🐄",BANANA:"🍌",BONECA:"🪆",CAMISA:"👕",CAVALO:"🐴",JANELA:"🪟",SAPATO:"👟",TOMATE:"🍅",PANELA:"🍲",MACACO:"🐵",CABELO:"💇",CANETA:"🖊️",PIPOCA:"🍿",CAMELO:"🐪",BATATA:"🥔",TAPETE:"🧶",PALITO:"🍡",CASACO:"🧥",BOLSA:"👜",CARTA:"✉️",PORTA:"🚪",FESTA:"🎉",MOSCA:"🪰",MUNDO:"🌍",PANDA:"🐼",TIGRE:"🐯",PRATO:"🍽️",LIVRO:"📖",DENTE:"🦷",PONTE:"🌉",VENTO:"🌬️",CHAVE:"🔑",CHUVA:"🌧️",FRUTA:"🍓",CARRO:"🚗",TERRA:"🌎",GALINHA:"🐔",FOLHA:"🍃",BOLHA:"🫧",QUEIJO:"🧀",BRAÇO:"💪",LIMÃO:"🍋",MAÇÃ:"🍎",COELHO:"🐰",BLUSA:"👚",TRIGO:"🌾",FLOCO:"❄️",CORDA:"🪢",BANCO:"🪑",CAVO:"⛏️",FALA:"🗣️",FAMA:"🤩",LAMA:"🟤",LAVA:"🌋",TIJOLO:"🧱",BOTINA:"👢",SALAME:"🍖",COMIDA:"🍛",BEBIDA:"🥤",GAROTO:"👦",MALUCO:"🤪",MEDIDA:"📏",NOVELA:"📺",BONITO:"😍",SALTO:"🦘",PASTA:"📁",TURMA:"🧑‍🤝‍🧑",PLANO:"📝",GRILO:"🦗",LENTO:"🐢",CINTO:"🥋",MATO:"🌿",SALADA:"🥗",BRAVO:"😡"};
+  var MSG_OK = ["MUITO BEM!", "VOCÊ CONSEGUIU!", "ISSO AÍ!", "PARABÉNS!"];
+  var KEY = "leitura-yuri-v1";
+  var $ = function (id) { return document.getElementById(id); };
+
+  var S = { screen: "start", queue: [], idx: 0, results: [], round: "full", order: "random", marks: true, level: 0 };
+  var locked = false, timer = null, rafId = null;
+
+  // Nada fica guardado no aparelho nem em servidor: o progresso vive só enquanto a página está aberta.
+  function save() {}
+  function load() { return null; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function show(name) {
+    ["start", "play", "report"].forEach(function (n) { $("s-" + n).hidden = n !== name; });
+    S.screen = name; save();
+  }
+
+  function renderWord() {
+    var w = S.queue[S.idx];
+    var el = $("word");
+    el.className = "word" + (S.marks ? "" : " off");
+    var phrase = w.indexOf(" ") > -1;
+    // Tamanho segue o numero de letras para a palavra caber na tela; frases quebram em linhas.
+    el.style.fontSize = phrase ? "min(11vw, 104px)" : "min(" + (88 / (w.length * 0.8)).toFixed(1) + "vw, " + Math.round(520 / (w.length * 0.8)) + "px)";
+    el.innerHTML = SYL[w].split(" ").map(function (word) {
+      return '<span class="pw">' + word.split("-").map(function (p) {
+        return '<span class="syl">' + p.split("").map(function (c) { return '<span class="ltr">' + c + "</span>"; }).join("") + "</span>";
+      }).join("") + "</span>";
+    }).join("");
+    el.setAttribute("aria-label", w);
+    void el.offsetWidth; el.classList.add("pop");
+    var total = S.queue.length;
+    $("count").textContent = (S.round === "review" ? "Revisão · " : "") + (S.level === 2 ? "Frase " : "Palavra ") + (S.idx + 1) + " de " + total;
+    $("bar").style.width = (S.idx / total * 100) + "%";
+    $("t-marks").setAttribute("aria-pressed", S.marks ? "true" : "false");
+  }
+
+  function startRound(words, round) {
+    S.queue = words; S.idx = 0; S.results = []; S.round = round; S.paused = false;
+    locked = false; hideFb();
+    show("play"); renderWord();
+  }
+  function startFull() {
+    var base = LEVELS[S.level].map(function (h) { return h.replace(/-/g, ""); });
+    startRound(S.order === "random" ? shuffle(base) : base.sort(), "full");
+  }
+
+  function evaluate(ok) {
+    if (locked) return;
+    locked = true;
+    var w = S.queue[S.idx];
+    S.results.push({ w: w, ok: ok });
+    S.idx++; save();
+    $("bar").style.width = (S.idx / S.queue.length * 100) + "%";
+    showFb(ok, w);
+    timer = setTimeout(next, ok ? 2200 : 2400);
+  }
+  function next() {
+    timer = null; hideFb(); locked = false;
+    if (S.idx >= S.queue.length) { showReport(); } else { renderWord(); }
+  }
+  function undo() {
+    if (!locked || !S.results.length) return;
+    clearTimeout(timer); timer = null;
+    S.results.pop(); S.idx--; save();
+    hideFb(); locked = false; renderWord();
+  }
+
+  var SAD = '<svg class="sad" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="#ffe08a"/><circle cx="42" cy="52" r="6" fill="#26334d"/><circle cx="78" cy="52" r="6" fill="#26334d"/><path d="M40 86q20-18 40 0" fill="none" stroke="#26334d" stroke-width="6" stroke-linecap="round"/><path class="tear" d="M80 62q6 9 0 14q-6-5 0-14z" fill="#5aa7ee"/></svg>';
+  function showFb(ok, w) {
+    var fb = $("fb");
+    fb.className = "fb " + (ok ? "ok" : "no"); fb.hidden = false;
+    $("fb-pic").innerHTML = ok ? (PIC[w] || "⭐") : (SAD);
+    $("fb-wd").textContent = w;
+    $("fb-wd").style.letterSpacing = w.length > 6 ? ".08em" : ".25em";
+    $("fb-msg").textContent = ok ? MSG_OK[Math.floor(Math.random() * MSG_OK.length)] : "VAMOS TENTAR DE NOVO OUTRO DIA!";
+    if (!ok && PIC[w]) { $("fb-pic").innerHTML = '<span style="font-size:1em">' + PIC[w] + "</span>"; $("fb-pic").insertAdjacentHTML("afterbegin", ""); }
+    if (ok) confetti();
+    document.querySelectorAll(".act").forEach(function (b) { b.disabled = true; });
+  }
+  function hideFb() {
+    $("fb").hidden = true; stopConfetti();
+    document.querySelectorAll(".act").forEach(function (b) { b.disabled = false; });
+  }
+
+  // ---------- confete ----------
+  function confetti() {
+    var c = $("confetti"), ctx = c.getContext("2d");
+    var dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var colors = ["#f6cf5a", "#9cc9f5", "#2f9b66", "#f08a8a", "#b9a3f0", "#ffb86b"];
+    var n = reduce ? 0 : 70, ps = [];
+    for (var i = 0; i < n; i++) {
+      ps.push({ x: W / 2 + (Math.random() - .5) * 60, y: H * .45, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4,
+        s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[i % colors.length], star: i % 5 === 0 });
+    }
+    var t0 = performance.now();
+    cancelAnimationFrame(rafId);
+    (function tick(t) {
+      var age = t - t0;
+      ctx.clearRect(0, 0, W, H);
+      ps.forEach(function (p) {
+        p.vy += .38; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.globalAlpha = Math.max(0, 1 - age / 1900);
+        ctx.fillStyle = p.c;
+        if (p.star) { ctx.beginPath(); for (var k = 0; k < 5; k++) { var a = k * 4 * Math.PI / 5; ctx.lineTo(Math.cos(a) * p.s, Math.sin(a) * p.s); } ctx.fill(); }
+        else ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66);
+        ctx.restore();
+      });
+      if (age < 1900) rafId = requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+  function stopConfetti() { cancelAnimationFrame(rafId); var c = $("confetti"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+
+  // ---------- relatorio ----------
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#2f9b66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  var CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="#d9524f" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function chips(list, icon, emptyMsg) {
+    return list.length ? list.map(function (r) { return '<span class="chip">' + icon + r.w + "</span>"; }).join("") : '<p class="empty">' + emptyMsg + "</p>";
+  }
+  function showReport() {
+    var good = S.results.filter(function (r) { return r.ok; });
+    var bad = S.results.filter(function (r) { return !r.ok; });
+    var total = S.results.length;
+    var pct = total ? Math.round(good.length / total * 100) : 0;
+    $("r-title").textContent = S.round === "review" ? "Revisão concluída" : "Resultado";
+    $("r-sub").textContent = bad.length === 0 ? "Todas as palavras foram lidas. Parabéns, Yuri!" : "Palavras com X precisam de mais treino.";
+    $("r-total").textContent = total; $("r-ok").textContent = good.length; $("r-no").textContent = bad.length; $("r-pct").textContent = pct + "%";
+    $("r-good").innerHTML = chips(good, CHECK, "Nenhuma ainda.");
+    $("r-bad").innerHTML = chips(bad, CROSS, "Nenhum erro. Muito bem!");
+    var fr = S.level === 2;
+    $("r-lg").textContent = (fr ? "Frases" : "Palavras") + " que acertou";
+    $("r-lb").textContent = (fr ? "Frases" : "Palavras") + " que errou";
+    $("r-unit").textContent = fr ? "frases" : "palavras";
+    $("b-review").textContent = "REVISAR " + (fr ? "FRASES" : "PALAVRAS") + " QUE ERREI";
+    $("b-review").hidden = bad.length === 0;
+    show("report"); $("s-report").scrollTop = 0;
+    if (pct === 100 && total) confetti();
+  }
+
+  // ---------- eventos ----------
+  $("b-ok").onclick = function () { evaluate(true); };
+  $("b-no").onclick = function () { evaluate(false); };
+  $("b-undo").onclick = undo;
+  $("t-marks").onclick = function () { S.marks = !S.marks; save(); renderWord(); };
+  $("b-menu").onclick = function () {
+    if (locked) { clearTimeout(timer); timer = null; hideFb(); locked = false; }
+    S.paused = S.idx < S.queue.length;
+    $("b-resume").hidden = !S.paused;
+    show("start");
+  };
+  $("b-start").onclick = startFull;
+  $("b-again").onclick = function () { stopConfetti(); show("start"); };
+  $("b-review").onclick = function () {
+    var wrong = S.results.filter(function (r) { return !r.ok; }).map(function (r) { return r.w; });
+    stopConfetti(); startRound(S.order === "random" ? shuffle(wrong) : wrong, "review");
+  };
+  $("b-resume").onclick = function () { S.paused = false; show("play"); renderWord(); };
+  function setOrder(o) {
+    S.order = o; save();
+    $("o-rand").setAttribute("aria-pressed", o === "random");
+    $("o-abc").setAttribute("aria-pressed", o === "abc");
+  }
+  function setLevel(l) {
+    S.level = l; save();
+    document.querySelectorAll("#levels button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.l === l ? "true" : "false"); });
+  }
+  document.querySelectorAll("#levels button").forEach(function (b) { b.onclick = function () { setLevel(+b.dataset.l); }; });
+  $("o-rand").onclick = function () { setOrder("random"); };
+  $("o-abc").onclick = function () { setOrder("abc"); };
+
+  // ---------- inicio (retoma sessao em andamento) ----------
+  var saved = load();
+  if (saved && saved.queue && saved.queue.length) {
+    S.order = saved.order || "random"; S.marks = saved.marks !== false; S.level = saved.level || 0;
+    if ((saved.screen === "play" || saved.paused) && saved.idx < saved.queue.length) {
+      S.queue = saved.queue; S.idx = saved.idx; S.results = saved.results || []; S.round = saved.round || "full";
+      $("b-resume").hidden = false;
+      if (saved.paused) { S.paused = true; S.screen = "start"; }
+    } else if (saved.screen === "report" && saved.results && saved.results.length) {
+      S.queue = saved.queue; S.idx = saved.idx; S.results = saved.results; S.round = saved.round || "full";
+      showReport();
+    }
+  }
+  setOrder(S.order); setLevel(S.level);
+  if (S.screen === "start") show("start");
+})();
+</script>
+
+</body>
+</html>
